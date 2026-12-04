@@ -139,6 +139,14 @@
             <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
                    class="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-xs font-mono tracking-widest focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none">
           </div>
+
+          <div class="text-center">
+          <button type="button" id="btn-forgot-password"
+                  class="text-xs font-bold text-primary hover:underline focus:outline-none">
+            Nakalimutan ang password?
+          </button>
+        </div>
+
           <button type="submit" class="w-full rounded-full bg-sun hover:bg-sun-hover text-sun-foreground font-bold py-3 text-xs shadow-md transition-transform hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-60 disabled:hover:scale-100">
             <i data-lucide="log-in" class="w-4 h-4"></i>
             <span>Log in</span>
@@ -148,6 +156,11 @@
             <button type="button" data-switch="signup" class="font-bold text-primary hover:underline">Mag-sign up</button>
           </p>
         </form>
+
+            <a href="admin.html" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border bg-white text-xs font-bold text-foreground hover:text-primary hover:bg-secondary transition-colors shadow-xs">
+          <i data-lucide="shield-check" class="w-4 h-4 text-primary"></i>
+          <span>Admin Portal Login</span>
+        </a>
 
         <!-- SIGN UP -->
         <form id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" class="hidden space-y-4">
@@ -178,17 +191,112 @@
                      class="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-xs focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none">
             </div>
           </div>
+
+          <<div class="space-y-2 pt-1">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" id="signup-privacy"
+                     class="mt-0.5 size-4 rounded border-border text-primary focus:ring-primary shrink-0">
+              <label for="signup-privacy" class="text-[11px] leading-relaxed text-muted-foreground">
+                Sumasang-ayon ako sa pangongolekta at paggamit ng aking impormasyon alinsunod sa
+                <button type="button" data-open-privacy
+                        class="font-bold text-primary hover:underline focus:outline-none">
+                  Data Privacy Act (RA 10173)
+                </button>
+                para sa serbisyo ng Barangay Ibayo-Tipas.
+              </label>
+            </div>
+
+            <div id="signup-warning" role="alert"
+                 class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-600 mt-px"></i>
+              <span>Paalala: I-check muna ang kahon ng Data Privacy Act (RA 10173) bago mag-sign up.</span>
+            </div>
+          </div>
+
           <button type="submit" class="w-full rounded-full bg-sun hover:bg-sun-hover text-sun-foreground font-bold py-3 text-xs shadow-md transition-transform hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-60 disabled:hover:scale-100">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             <span>Gumawa ng account</span>
           </button>
+
           <p class="text-center text-xs text-muted-foreground">
             May account na?
             <button type="button" data-switch="login" class="font-bold text-primary hover:underline">Mag-log in</button>
           </p>
         </form>
+
+        <!-- FORGOT PASSWORD -->
+<form id="panel-forgot" class="hidden space-y-4">
+  <div class="space-y-1">
+    <h2 class="text-sm font-bold text-foreground">I-reset ang password</h2>
+    <p class="text-xs text-muted-foreground">
+      Ilagay ang email ng iyong account at magpapadala kami ng link para makapag-set ng bagong password.
+    </p>
+  </div>
+
+  <div>
+    <label for="forgot-email" class="block text-xs font-bold text-foreground mb-1">Email</label>
+    <input type="email" id="forgot-email" required autocomplete="email" placeholder="juan@email.com"
+           class="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-primary focus:outline-none">
+  </div>
+
+  <button type="submit"
+          class="w-full rounded-full bg-sun hover:bg-sun-hover text-sun-foreground font-bold py-3 text-xs shadow-md transition-transform hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-60 disabled:hover:scale-100">
+    <i data-lucide="mail" class="w-4 h-4"></i>
+    <span>Magpadala ng reset link</span>
+  </button>
+
+  <p class="text-center text-xs text-muted-foreground">
+    Naalala mo na?
+    <button type="button" data-switch="login" class="font-bold text-primary hover:underline">Bumalik sa Log in</button>
+  </p>
+</form>
+
+  <p class="pt-1 text-center text-[11px] text-muted-foreground">
+          Pinoprotektahan ang iyong datos alinsunod sa
+          <button type="button" data-open-privacy
+                  class="font-bold text-primary hover:underline focus:outline-none">
+            Data Privacy Act (RA 10173)
+          </button>.
+        </p>
+
       </div>
     </main>
+  </div>
+
+  <!-- DATA PRIVACY MODAL -->
+  <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card text-foreground w-full max-w-lg rounded-2xl shadow-2xl border border-border p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-lg font-extrabold">Paalala sa Data Privacy (RA 10173)</h2>
+          <p class="text-xs text-muted-foreground">Barangay Ibayo-Tipas, Taguig City</p>
+        </div>
+        <button type="button" id="close-privacy" aria-label="Isara"
+                class="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs leading-relaxed text-muted-foreground">
+        <p>
+          Alinsunod sa <strong class="text-foreground">Data Privacy Act of 2012 (Republic Act No. 10173)</strong>,
+          ang impormasyong iyong ilalagay (gaya ng buong pangalan, mobile number, at email) ay gagamitin lamang
+          para sa pag-verify ng account, komunikasyon, at mga serbisyo ng Barangay Ibayo-Tipas.
+        </p>
+        <p>
+          Hindi ito ibebenta o ipapamahagi sa hindi awtorisadong partido at mananatiling may proteksyon
+          laban sa hindi awtorisadong pag-access. May karapatan kang magtanong, mag-update, o humiling ng
+          pagtatama sa iyong talaan sa tanggapan ng barangay.
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" id="accept-privacy"
+                class="rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold px-5 py-2 text-xs">
+          Naintindihan ko
+        </button>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -263,6 +371,95 @@ if (window.lucide) window.lucide.createIcons();
       b.addEventListener('click', () => switchTo(b.dataset.switch)));
     switchTo('login');
 
+    const forgotBtn = $('btn-forgot-password');
+const forgotPanel = $('panel-forgot');
+const adminLink = document.querySelector('a[href="admin.html"]');
+
+function showForgotView() {
+  clearMessage();
+  panels.login.classList.add('hidden');
+  panels.signup.classList.add('hidden');
+  forgotPanel.classList.remove('hidden');
+  if (adminLink) adminLink.classList.add('hidden');
+
+  // I-prefill kung may nailagay nang email sa login field
+  const loginEmailVal = $('login-email').value.trim();
+  if (loginEmailVal && !$('forgot-email').value) {
+    $('forgot-email').value = loginEmailVal;
+  }
+
+  tabs.login.setAttribute('aria-selected', 'false');
+  tabs.signup.setAttribute('aria-selected', 'false');
+  tabs.login.classList.remove(...ON, ...OFF);
+  tabs.signup.classList.remove(...ON, ...OFF);
+  tabs.login.classList.add(...OFF);
+  tabs.signup.classList.add(...OFF);
+}
+
+const originalSwitchTo = switchTo;
+switchTo = function(name) {
+  forgotPanel.classList.add('hidden');
+  if (adminLink) adminLink.classList.remove('hidden');
+  originalSwitchTo(name);
+};
+
+forgotBtn.addEventListener('click', showForgotView);
+
+// FORGOT PASSWORD SUBMIT
+forgotPanel.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearMessage();
+  if (!dbReady()) return;
+
+  const email = $('forgot-email').value.trim();
+  const btn = forgotPanel.querySelector('button[type="submit"]');
+  btn.disabled = true;
+
+  // Palitan ang 'reset-password.html' kung iba ang filename ng page na tatanggap ng recovery link
+  const redirectTo = new URL('reset-password.html', window.location.href).href;
+
+  const { error } = await window.db.auth.resetPasswordForEmail(email, {
+    redirectTo
+  });
+
+  btn.disabled = false;
+
+  if (error) {
+    showMessage('Hindi maipadala ang reset link: ' + error.message, 'error');
+    return;
+  }
+
+  forgotPanel.reset();
+  showMessage('Naipadala na ang password reset link sa iyong email. Suriin ang Inbox o Spam folder.', 'ok');
+});
+
+const privacyModal = $('privacy-modal');
+    const closePrivacyBtn = $('close-privacy');
+    const acceptPrivacyBtn = $('accept-privacy');
+    const signupPrivacyBox = $('signup-privacy');
+
+    function setPrivacyOpen(open) {
+      if (!privacyModal) return;
+      privacyModal.classList.toggle('hidden', !open);
+      if (open && window.lucide) window.lucide.createIcons();
+    }
+
+    document.querySelectorAll('[data-open-privacy]').forEach((btn) => {
+      btn.addEventListener('click', () => setPrivacyOpen(true));
+    });
+    if (closePrivacyBtn) closePrivacyBtn.addEventListener('click', () => setPrivacyOpen(false));
+    if (acceptPrivacyBtn) {
+      acceptPrivacyBtn.addEventListener('click', () => {
+        if (signupPrivacyBox) signupPrivacyBox.checked = true;
+        setPrivacyOpen(false);
+      });
+    }
+    if (privacyModal) {
+      privacyModal.addEventListener('click', (e) => {
+        if (e.target === privacyModal) setPrivacyOpen(false);
+      });
+    }
+
     // Phone: digits only, exactly 11
     const phone = $('signup-phone');
     phone.addEventListener('input', () => {
@@ -303,15 +500,40 @@ if (window.lucide) window.lucide.createIcons();
       setTimeout(() => { window.location.href = 'index.html'; }, 800);
     });
 
-    // SIGN UP
+ // SIGN UP
+    const privacyBox = $('signup-privacy');
+    const signupWarning = $('signup-warning');
+
+    if (privacyBox && signupWarning) {
+      privacyBox.addEventListener('change', () => {
+        if (privacyBox.checked) {
+          signupWarning.classList.add('hidden');
+          clearMessage();
+        }
+      });
+    }
+
     panels.signup.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearMessage();
       if (!dbReady()) return;
+
+      if (privacyBox && !privacyBox.checked) {
+        if (signupWarning) {
+          signupWarning.classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        }
+        showMessage('Kailangan munang i-check ang pagsang-ayon sa Data Privacy Act bago gumawa ng account.', 'error');
+        privacyBox.focus();
+        return;
+      }
+      if (signupWarning) signupWarning.classList.add('hidden');
+
       if ($('signup-password').value !== $('signup-confirm').value) {
         showMessage('Hindi magkapareho ang mga password.', 'error');
         return;
       }
+
       const btn = panels.signup.querySelector('button[type="submit"]');
       btn.disabled = true;
       const { data, error } = await window.db.auth.signUp({
@@ -320,17 +542,20 @@ if (window.lucide) window.lucide.createIcons();
         options: { data: { full_name: $('signup-name').value.trim(), phone: $('signup-phone').value } }
       });
       btn.disabled = false;
+
       if (error) {
         showMessage(/registered|exists/i.test(error.message)
           ? 'May account na gamit ang email na ito. Subukang mag-log in.'
           : 'Hindi nagawa ang account: ' + error.message, 'error');
         return;
       }
+
       if (data.session) {
         showMessage('Nagawa na ang account mo. Papunta na sa website...', 'ok');
         setTimeout(() => { window.location.href = 'index.html'; }, 800);
       } else {
         panels.signup.reset();
+        if (signupWarning) signupWarning.classList.add('hidden');
         showMessage('Nagawa na ang account. Tingnan ang iyong email at i-confirm ito bago mag-log in.', 'ok');
       }
     });
