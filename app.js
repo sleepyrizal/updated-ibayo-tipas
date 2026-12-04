@@ -67,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewFullnameEl = document.getElementById('view-profile-fullname');
   const viewPhoneEl = document.getElementById('view-profile-phone');
   const viewAddressEl = document.getElementById('view-profile-address');
+  const viewUsernameEl = document.getElementById('view-profile-username');
+  const viewEmailEl = document.getElementById('view-profile-email');
 
   const openEditFromProfileBtn = document.getElementById('open-edit-from-profile-btn');
   const backToProfileViewBtn = document.getElementById('back-to-profile-view-btn');
@@ -76,15 +78,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const editFullnameInput = document.getElementById('edit-profile-fullname');
   const editPhoneInput = document.getElementById('edit-profile-phone');
   const editAddressInput = document.getElementById('edit-profile-address');
+  const editUsernameInput = document.getElementById('edit-profile-username');
+  const editEmailInput = document.getElementById('edit-profile-email');
+
+  editUsernameInput?.addEventListener('input', () => {
+    editUsernameInput.value = editUsernameInput.value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 20);
+  });
   editPhoneInput?.addEventListener('input', () => {
   editPhoneInput.value = editPhoneInput.value.replace(/\D/g, '').slice(0, 11);
-});
+  });
 
-  let currentProfileData = {
-    fullName: '',
-    phone: '',
-    address: ''
-  };
+  let currentProfileData = { fullName: '', username: '', email: '', phone: '', address: '' };
 
   const profileNameEls = [
   document.getElementById('resident-profile-name'),
@@ -95,23 +99,25 @@ function setProfileNames(name) {
   profileNameEls.forEach((el) => { el.textContent = name; });
 }
 
-  async function syncProfileFromAuth() {
-  if (!window.db?.auth) return;
-  const { data: { user } } = await window.db.auth.getUser();
-  if (!user) return;
+    async function syncProfileFromAuth() {
+    if (!window.db?.auth) return;
+    const { data: { user } } = await window.db.auth.getUser();
+    if (!user) return;
 
-  const { data: row } = await window.db
-    .from('residents').select('full_name, phone, address')
-    .eq('id', user.id).maybeSingle();
+    const { data: row } = await window.db
+      .from('residents').select('full_name, username, phone, address')
+      .eq('id', user.id).maybeSingle();
 
-  const meta = user.user_metadata || {};
-  currentProfileData = {
-    fullName: row?.full_name || meta.full_name || user.email?.split('@')[0] || 'My Profile',
-    phone: row?.phone || meta.phone || meta.phone_number || '',
-    address: row?.address || meta.address || ''
-  };
-  setProfileNames(currentProfileData.fullName);
-}
+    const meta = user.user_metadata || {};
+    currentProfileData = {
+      fullName: row?.full_name || meta.full_name || user.email?.split('@')[0] || 'My Profile',
+      username: row?.username || '',
+      email: user.email || '',
+      phone: row?.phone || meta.phone || meta.phone_number || '',
+      address: row?.address || meta.address || ''
+    };
+    setProfileNames(currentProfileData.fullName);
+  }
   syncProfileFromAuth();
 
   function renderProfileViewFields() {
@@ -123,6 +129,8 @@ function setProfileNames(name) {
     if (viewFullnameEl) viewFullnameEl.textContent = fallbackName;
     if (viewPhoneEl) viewPhoneEl.textContent = currentProfileData.phone || 'Hindi pa nailagay';
     if (viewAddressEl) viewAddressEl.textContent = currentProfileData.address || 'Hindi pa nailagay';
+    if (viewUsernameEl) viewUsernameEl.textContent = currentProfileData.username ? '@' + currentProfileData.username : 'Hindi pa nailagay';
+    if (viewEmailEl) viewEmailEl.textContent = currentProfileData.email || '-';
   }
 
   function showProfileViewMode() {
@@ -142,6 +150,8 @@ function setProfileNames(name) {
     }
     if (editPhoneInput) editPhoneInput.value = currentProfileData.phone || '';
     if (editAddressInput) editAddressInput.value = currentProfileData.address || '';
+    if (editUsernameInput) editUsernameInput.value = currentProfileData.username || '';
+    if (editEmailInput) editEmailInput.value = currentProfileData.email || '';
 
     if (profileModalTitle) profileModalTitle.textContent = 'Edit Profile';
     profileViewMode?.classList.add('hidden');
@@ -257,15 +267,23 @@ function setProfileNames(name) {
   closeProfileModalBtn?.addEventListener('click', closeProfileModalFn);
   closeProfileViewBtn?.addEventListener('click', closeProfileModalFn);
 
- if (editProfileForm) {
+   if (editProfileForm) {
     editProfileForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = capitalizeWords(editFullnameInput?.value || '');
+      const username = (editUsernameInput?.value || '').trim().toLowerCase();
+      const email = (editEmailInput?.value || '').trim().toLowerCase();
       const phone = editPhoneInput?.value.trim() || '';
       const address = capitalizeWords(editAddressInput?.value || '');
 
-      if (!fullName) {
-        showToast('Pakilagay ang iyong pangalan.');
+      if (!fullName) { showToast('Pakilagay ang iyong pangalan.'); return; }
+      if (username && !/^[a-z0-9_]{3,20}$/.test(username)) {
+        showToast('Ang username ay 3–20 characters: letra, numero at _ lang.');
+        return;
+      }
+      if (!email) { showToast('Pakilagay ang iyong email.'); return; }
+      if (phone && !/^\d{11}$/.test(phone)) {
+        showToast('Ang mobile number ay dapat eksaktong 11 digits.');
         return;
       }
 
@@ -278,34 +296,47 @@ function setProfileNames(name) {
       const { data: { user } } = await db.auth.getUser();
       if (!user) { setButtonBusy(saveBtn, false); window.location.replace('residents.html'); return; }
 
-    const { data: updated, error } = await db
-      .from('residents')
-      .update({ full_name: fullName, phone: phone || null, address: address || null,
-            updated_at: new Date().toISOString() })
-      .eq('id', user.id)
-      .select();
+      // 1) name, username, phone, address → residents table
+      const { data: updated, error } = await db
+        .from('residents')
+        .update({
+          full_name: fullName,
+          username: username || null,
+          phone: phone || null,
+          address: address || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id)
+        .select();
 
-      setButtonBusy(saveBtn, false);
-
-        if (error || !updated?.length) {
+      if (error || !updated?.length) {
+        setButtonBusy(saveBtn, false);
         console.error('profile save error:', error);
-      showToast('Hindi na-save: ' + (error?.message || 'walang nahanap na profile'));
-       return;
-      }
-
-      currentProfileData = { fullName, phone, address };
-      setProfileNames(fullName);
-
-        if (phone && !/^\d{11}$/.test(phone)) {
-        showToast('Ang mobile number ay dapat eksaktong 11 digits.');
+        showToast(error?.code === '23505'
+          ? 'Kinuha na ang username na iyan. Pumili ng iba.'
+          : 'Hindi na-save: ' + (error?.message || 'walang nahanap na profile'));
         return;
       }
 
+      // 2) email change goes through the login system and needs confirmation
+      let toastMsg = 'Na-update na ang iyong profile!';
+      if (email !== (user.email || '').toLowerCase()) {
+        const { error: emailError } = await db.auth.updateUser(
+          { email },
+          { emailRedirectTo: new URL('index.html', window.location.href).href }
+        );
+        toastMsg = emailError
+          ? 'Na-save ang profile, pero hindi napalitan ang email: ' + emailError.message
+          : 'Na-save. Nagpadala kami ng confirmation link. Mananatili ang lumang email hanggang ma-confirm.';
+      }
+
+      setButtonBusy(saveBtn, false);
+      currentProfileData = { fullName, username, email: user.email || '', phone, address };
+      setProfileNames(fullName);
       showProfileViewMode();
-      showToast('Na-update na ang iyong profile!');
+      showToast(toastMsg);
     });
   }
-
 
   const themeToggle = document.getElementById('theme-toggle');
   if (themeToggle) {
