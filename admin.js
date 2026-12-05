@@ -508,10 +508,15 @@ function renderApplicationsTable() {
     return `
       <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
         <td class="p-3.5 font-mono font-bold text-blue-900">${esc(app.trackingCode)}</td>
+  
         <td class="p-3.5">
-          <div class="font-bold text-slate-900 text-sm">${esc(app.fullName)}</div>
-          <div class="text-[10px] text-slate-400">Nilagdaan: ${esc(new Date(app.createdAt).toLocaleDateString())}</div>
-        </td>
+        <div class="font-bold text-slate-900">${esc(item.fullName)}</div>
+        <div class="text-[11px] text-slate-500">${esc(item.phoneNumber)}</div>
+        ${(item.registeredName || item.registeredEmail) ? `
+        <div class="mt-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">
+          <span class="font-bold">Rehistradong account:</span> ${esc(item.registeredName)}<br>${esc(item.registeredEmail)}
+        </div>` : ''}
+      </td>
         <td class="p-3.5">
           <div class="font-bold text-slate-800">${esc(app.documentType)}</div>
           <div class="text-[11px] text-slate-500 truncate max-w-xs">${esc(app.purpose)}</div>
