@@ -578,20 +578,29 @@
       </div>
 
       <!-- View 1: Form Fields View -->
-      <div id="request-form-fields-view" class="p-6">
+       <!-- View 1: Form Fields View -->
+
+     <div id="request-form-fields-view" class="p-6 space-y-4">
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2.5">
+          <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <div>
+            <span class="font-bold">Paalala sa Iskedyul:</span> Ang napiling petsa ng pagkuha ay maaaring mabago o ma-reschedule depende sa availability ng tanggapan at pag-apruba ng dokumento.
+          </div>
+        </div>
+
         <form id="document-request-form" class="space-y-4">
-          
+
           <div>
             <label class="block text-xs font-bold text-foreground mb-1">Uri ng Dokumento *</label>
             <select id="doc-type-select" required class="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-primary focus:outline-none">
               <option value="clearance">Barangay Clearance</option>
               <option value="indigency">Certificate of Indigency (Libre)</option>
               <option value="residency">Certificate of Residency</option>
-              <option value="business">Barangay Business Clearance</option>
               <option value="id">Barangay ID Card Application</option>
               <option value="jobseeker">First-Time Jobseeker Certificate (RA 11261 - Libre)</option>
             </select>
           </div>
+
 
           <div class="bg-secondary/60 border border-border rounded-xl p-3.5 space-y-1.5">
             <div class="text-[11px] font-bold text-secondary-foreground flex items-center gap-1.5">
