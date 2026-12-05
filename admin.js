@@ -88,10 +88,7 @@ async function loadData() {
   }
 
   activeApplications = (appsRes.data || []).map(mapApplication);
-    if (reportersRes.error) console.warn('Reporter lookup failed:', reportersRes.error);
-  const reporters = {};
-  (reportersRes.data || []).forEach((p) => { reporters[p.reklamo_id] = p; });
-  activeReklamo = (reklamoRes.data || []).map((r) => mapReklamo(r, reporters[r.id]));
+  activeReklamo = (reklamoRes.data || []).map(mapReklamo);
   return true;
 }
 
@@ -507,15 +504,11 @@ function renderApplicationsTable() {
 
     return `
       <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
-      
-      <td class="p-3.5">
-        <div class="font-bold text-slate-900">${esc(item.fullName)}</div>
-        <div class="text-[11px] text-slate-500">${esc(item.phoneNumber)}</div>
-        ${(item.registeredName || item.registeredEmail) ? `
-        <div class="mt-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">
-          <span class="font-bold">Rehistradong account:</span> ${esc(item.registeredName)}<br>${esc(item.registeredEmail)}
-        </div>` : ''}
-      </td>
+        <td class="p-3.5 font-mono font-bold text-blue-900">${esc(app.trackingCode)}</td>
+        <td class="p-3.5">
+          <div class="font-bold text-slate-900 text-sm">${esc(app.fullName)}</div>
+          <div class="text-[10px] text-slate-400">Nilagdaan: ${esc(new Date(app.createdAt).toLocaleDateString())}</div>
+        </td>
         <td class="p-3.5">
           <div class="font-bold text-slate-800">${esc(app.documentType)}</div>
           <div class="text-[11px] text-slate-500 truncate max-w-xs">${esc(app.purpose)}</div>
@@ -607,13 +600,9 @@ function renderReklamoTable() {
   tbody.innerHTML = activeReklamo.map((item) => `
     <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
       <td class="p-3.5 font-mono font-bold text-rose-800">${esc(item.ticketId)}</td>
-            <td class="p-3.5">
+      <td class="p-3.5">
         <div class="font-bold text-slate-900">${esc(item.fullName)}</div>
         <div class="text-[11px] text-slate-500">${esc(item.phoneNumber)}</div>
-        ${(item.registeredName || item.registeredEmail) ? `
-        <div class="mt-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">
-          <span class="font-bold">Rehistradong account:</span> ${esc(item.registeredName)}<br>${esc(item.registeredEmail)}
-        </div>` : ''}
       </td>
       <td class="p-3.5">
         <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold text-[10px]">
@@ -902,11 +891,12 @@ function exportApplicationsCSV() {
     return;
   }
 
-   let csv = 'Ticket ID,Full Name,Phone Number,Registered Name,Registered Email,Complaint Type,Location,Details,Status,Created At\n';
-  activeReklamo.forEach(r => {
-    csv += [r.ticketId, r.fullName, r.phoneNumber, r.registeredName, r.registeredEmail, r.complaintType, r.location, r.details, r.status, r.createdAt]
+  let csv = 'Tracking Code,Full Name,Document Type,Phone Number,Address,Purpose,Status,Scheduled Pickup,Remarks,Created At\n';
+  activeApplications.forEach(a => {
+    csv += [a.trackingCode, a.fullName, a.documentType, a.phoneNumber, a.address, a.purpose, a.status, a.pickupDate, a.remarks, a.createdAt]
       .map(csvCell).join(',') + '\n';
   });
+
   downloadBlob(csv, `Barangay-Ibayo-Tipas-Applications-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
   showToast('Na-download ang masterlist CSV para sa Excel!');
 }
@@ -918,9 +908,9 @@ function exportReklamoCSV() {
     return;
   }
 
-    let csv = 'Ticket ID,Full Name,Phone Number,Registered Name,Registered Email,Complaint Type,Location,Details,Status,Created At\n';
+  let csv = 'Ticket ID,Full Name,Phone Number,Complaint Type,Location,Details,Status,Created At\n';
   activeReklamo.forEach(r => {
-    csv += [r.ticketId, r.fullName, r.phoneNumber, r.registeredName, r.registeredEmail, r.complaintType, r.location, r.details, r.status, r.createdAt]
+    csv += [r.ticketId, r.fullName, r.phoneNumber, r.complaintType, r.location, r.details, r.status, r.createdAt]
       .map(csvCell).join(',') + '\n';
   });
 
