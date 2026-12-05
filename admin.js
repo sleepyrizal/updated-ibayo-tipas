@@ -507,9 +507,8 @@ function renderApplicationsTable() {
 
     return `
       <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
-        <td class="p-3.5 font-mono font-bold text-blue-900">${esc(app.trackingCode)}</td>
-  
-        <td class="p-3.5">
+      
+      <td class="p-3.5">
         <div class="font-bold text-slate-900">${esc(item.fullName)}</div>
         <div class="text-[11px] text-slate-500">${esc(item.phoneNumber)}</div>
         ${(item.registeredName || item.registeredEmail) ? `
@@ -903,12 +902,11 @@ function exportApplicationsCSV() {
     return;
   }
 
-  let csv = 'Tracking Code,Full Name,Document Type,Phone Number,Address,Purpose,Status,Scheduled Pickup,Remarks,Created At\n';
-  activeApplications.forEach(a => {
-    csv += [a.trackingCode, a.fullName, a.documentType, a.phoneNumber, a.address, a.purpose, a.status, a.pickupDate, a.remarks, a.createdAt]
+   let csv = 'Ticket ID,Full Name,Phone Number,Registered Name,Registered Email,Complaint Type,Location,Details,Status,Created At\n';
+  activeReklamo.forEach(r => {
+    csv += [r.ticketId, r.fullName, r.phoneNumber, r.registeredName, r.registeredEmail, r.complaintType, r.location, r.details, r.status, r.createdAt]
       .map(csvCell).join(',') + '\n';
   });
-
   downloadBlob(csv, `Barangay-Ibayo-Tipas-Applications-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
   showToast('Na-download ang masterlist CSV para sa Excel!');
 }
