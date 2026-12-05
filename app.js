@@ -507,8 +507,10 @@ function setProfileNames(name) {
       'Valid Government ID o Student ID na may address sa Barangay Ibayo-Tipas, Taguig',
       'Community Tax Certificate (Cedula) para sa kasalukuyang taon',
       'Proof of billing o lease contract (kung bagong lipat)',
-      'Posibleng may kaukulang bayad ang dokumentong ito'
+      'Posibleng may kaukulang bayad ang dokumentong ito',
+      'Paalala: For appointment lamang ang online na pag proseso'
     ],
+
     'residency': [
       'Valid Government ID na may address sa Barangay Ibayo-Tipas, Taguig',
       'Patunay ng paninirahan (Proof of billing, lease contract, o voter\'s certificate)',
