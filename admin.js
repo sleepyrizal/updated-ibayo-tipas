@@ -55,7 +55,7 @@ function mapApplication(r) {
   };
 }
 
-function mapReklamo(r) {
+function mapReklamo(r, reporter) {
   return {
     id: r.id,
     ticketId: r.ticket_id,
@@ -65,7 +65,9 @@ function mapReklamo(r) {
     location: r.location,
     details: r.details,
     status: r.status,
-    createdAt: r.created_at
+    createdAt: r.created_at,
+    registeredName: reporter ? reporter.registered_name : '',
+    registeredEmail: reporter ? reporter.registered_email : ''
   };
 }
 
@@ -73,9 +75,10 @@ function mapReklamo(r) {
 async function loadData() {
   if (!window.db) return false;
 
-  const [appsRes, reklamoRes] = await Promise.all([
+   const [appsRes, reklamoRes, reportersRes] = await Promise.all([
     window.db.from('applications').select('*').order('created_at', { ascending: false }),
-    window.db.from('reklamo').select('*').order('created_at', { ascending: false })
+    window.db.from('reklamo').select('*').order('created_at', { ascending: false }),
+    window.db.rpc('staff_reklamo_reporters')
   ]);
 
   if (appsRes.error || reklamoRes.error) {
@@ -85,7 +88,10 @@ async function loadData() {
   }
 
   activeApplications = (appsRes.data || []).map(mapApplication);
-  activeReklamo = (reklamoRes.data || []).map(mapReklamo);
+    if (reportersRes.error) console.warn('Reporter lookup failed:', reportersRes.error);
+  const reporters = {};
+  (reportersRes.data || []).forEach((p) => { reporters[p.reklamo_id] = p; });
+  activeReklamo = (reklamoRes.data || []).map((r) => mapReklamo(r, reporters[r.id]));
   return true;
 }
 
@@ -597,9 +603,13 @@ function renderReklamoTable() {
   tbody.innerHTML = activeReklamo.map((item) => `
     <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
       <td class="p-3.5 font-mono font-bold text-rose-800">${esc(item.ticketId)}</td>
-      <td class="p-3.5">
+            <td class="p-3.5">
         <div class="font-bold text-slate-900">${esc(item.fullName)}</div>
         <div class="text-[11px] text-slate-500">${esc(item.phoneNumber)}</div>
+        ${(item.registeredName || item.registeredEmail) ? `
+        <div class="mt-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] text-emerald-800">
+          <span class="font-bold">Rehistradong account:</span> ${esc(item.registeredName)}<br>${esc(item.registeredEmail)}
+        </div>` : ''}
       </td>
       <td class="p-3.5">
         <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold text-[10px]">
@@ -905,9 +915,9 @@ function exportReklamoCSV() {
     return;
   }
 
-  let csv = 'Ticket ID,Full Name,Phone Number,Complaint Type,Location,Details,Status,Created At\n';
+    let csv = 'Ticket ID,Full Name,Phone Number,Registered Name,Registered Email,Complaint Type,Location,Details,Status,Created At\n';
   activeReklamo.forEach(r => {
-    csv += [r.ticketId, r.fullName, r.phoneNumber, r.complaintType, r.location, r.details, r.status, r.createdAt]
+    csv += [r.ticketId, r.fullName, r.phoneNumber, r.registeredName, r.registeredEmail, r.complaintType, r.location, r.details, r.status, r.createdAt]
       .map(csvCell).join(',') + '\n';
   });
 
