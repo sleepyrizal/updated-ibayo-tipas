@@ -192,7 +192,7 @@
             </div>
           </div>
 
-          <<div class="space-y-2 pt-1">
+          <div class="space-y-2 pt-1">
             <div class="flex items-start gap-2.5">
               <input type="checkbox" id="signup-privacy"
                      class="mt-0.5 size-4 rounded border-border text-primary focus:ring-primary shrink-0">
@@ -537,16 +537,21 @@ const privacyModal = $('privacy-modal');
       const btn = panels.signup.querySelector('button[type="submit"]');
       btn.disabled = true;
       const { data, error } = await window.db.auth.signUp({
-        email: $('signup-email').value.trim(),
+        email: $('signup-email').value.trim().toLowerCase(),
         password: $('signup-password').value,
         options: { data: { full_name: $('signup-name').value.trim(), phone: $('signup-phone').value } }
       });
       btn.disabled = false;
 
       if (error) {
-        showMessage(/registered|exists/i.test(error.message)
-          ? 'May account na gamit ang email na ito. Subukang mag-log in.'
+        showMessage(/registered|exists|already used/i.test(error.message)
+          ? 'Email already used'
           : 'Hindi nagawa ang account: ' + error.message, 'error');
+        return;
+      }
+
+      if (data.user?.identities?.length === 0) {
+        showMessage('Email already used', 'error');
         return;
       }
 
